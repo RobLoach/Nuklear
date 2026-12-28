@@ -513,7 +513,11 @@ nk_panel_end(struct nk_context *ctx)
             scroll_offset = (float)*layout->offset_y;
             scroll_step = scroll.h * 0.10f;
             scroll_inc = scroll.h * 0.01f;
-            scroll_target = (float)(int)(layout->at_y - scroll.y);
+            /* The track can be shorter than the view to leave room for the
+               grip. Scroll by the view's height, not the track's, or the
+               content scrolls past its last row. */
+            scroll_target = (float)(int)(layout->at_y - scroll.y -
+                (layout->bounds.h - scroll.h));
             scroll_offset = nk_do_scrollbarv(&state, out, scroll, scroll_has_scrolling,
                 scroll_offset, scroll_target, scroll_step, scroll_inc,
                 &ctx->style.scrollv, in, style->font);
@@ -552,7 +556,10 @@ nk_panel_end(struct nk_context *ctx)
             }
 
             scroll_offset = (float)*layout->offset_x;
-            scroll_target = (float)(int)(layout->max_x - scroll.x);
+            /* Same for the row: the track is moved and resized around the
+               grip, so measure the content against the view instead. */
+            scroll_target = (float)(int)(layout->max_x - layout->bounds.x -
+                (layout->bounds.w - scroll.w));
             scroll_step = layout->max_x * 0.05f;
             scroll_inc = layout->max_x * 0.005f;
             scroll_offset = nk_do_scrollbarh(&state, out, scroll, scroll_has_scrolling,
