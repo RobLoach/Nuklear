@@ -20750,9 +20750,6 @@ nk_panel_end(struct nk_context *ctx)
             scroll_offset = (float)*layout->offset_y;
             scroll_step = scroll.h * 0.10f;
             scroll_inc = scroll.h * 0.01f;
-            /* The track can be shorter than the view to leave room for the
-               grip. Scroll by the view's height, not the track's, or the
-               content scrolls past its last row. */
             scroll_target = (float)(int)(layout->at_y - scroll.y -
                 (layout->bounds.h - scroll.h));
             scroll_offset = nk_do_scrollbarv(&state, out, scroll, scroll_has_scrolling,
@@ -20793,8 +20790,6 @@ nk_panel_end(struct nk_context *ctx)
             }
 
             scroll_offset = (float)*layout->offset_x;
-            /* Same for the row: the track is moved and resized around the
-               grip, so measure the content against the view instead. */
             scroll_target = (float)(int)(layout->max_x - layout->bounds.x -
                 (layout->bounds.w - scroll.w));
             scroll_step = layout->max_x * 0.05f;
@@ -31670,8 +31665,6 @@ nk_tooltip_begin_offset(struct nk_context *ctx, float width, enum nk_tooltip_pos
     was_rom = win->layout->flags & NK_WINDOW_ROM;
     ret = nk_popup_begin(ctx, NK_POPUP_DYNAMIC,
         "__##Tooltip##__", NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BORDER, bounds);
-    /* a tooltip does not block its parent, but must not unlock one that was
-       already read-only, such as while the scaler holds the press */
     if (ret && !was_rom) win->layout->flags &= ~(nk_flags)NK_WINDOW_ROM;
     win->popup.type = NK_PANEL_TOOLTIP;
     ctx->current->layout->type = NK_PANEL_TOOLTIP;
